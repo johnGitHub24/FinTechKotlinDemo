@@ -1,4 +1,4 @@
-# FinTechKotlinDemo ensure-demo-links.ps1
+﻿# FinTechKotlinDemo ensure-demo-links.ps1
 # LOOP: start services until Demo shortcut URLs respond.
 # Encoding: UTF-8 with BOM (Windows PowerShell 5.x)
 #
@@ -26,6 +26,10 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 
 $Root = Split-Path $PSScriptRoot -Parent
 Set-Location $Root
+$envPs1 = Join-Path $Root 'scripts\env.ps1'
+if (Test-Path $envPs1) {
+    . $envPs1
+}
 . (Join-Path $PSScriptRoot 'platform-env.ps1') -ProjectRoot $Root
 $ErrorActionPreference = "Continue"
 $WantK8s = -not $SkipK8s -and ($EnableK8s -or $PlatformEnableK8s)
@@ -38,9 +42,9 @@ if ($FromOrder) {
     $SkipTestReports = $true
 }
 
-# 低 RAM 根修：清 Daemon；勿設 JAVA_TOOL_OPTIONS（會連 Gradle 一起限死 → 空 log／秒退）
-$env:GRADLE_OPTS = '-Xmx512m -Dorg.gradle.daemon=false'
-Remove-Item Env:JAVA_TOOL_OPTIONS -ErrorAction SilentlyContinue
+# 低 RAM 根修：清 Daemon。Avast HTTPS 需 Windows-ROOT（對齊 gradle.properties）
+$env:GRADLE_OPTS = '-Xmx512m -Dorg.gradle.daemon=false -Djavax.net.ssl.trustStoreType=Windows-ROOT'
+$env:JAVA_TOOL_OPTIONS = '-Dfile.encoding=UTF-8 -Djavax.net.ssl.trustStoreType=Windows-ROOT'
 
 function Get-FreeMb {
     $os = Get-CimInstance Win32_OperatingSystem
@@ -183,7 +187,14 @@ function Ensure-BootService([string]$Name, [string]$GradleTask, [string]$HealthU
         "$( $stamp ) START $GradleTask" | Set-Content -Encoding utf8 $outLog
         # 勿把含空白的 -Dspring-boot.run.jvmArguments 塞進 cmd（會被拆壞 → 空 log／^C）
         $inner = "`"$gradlew`" $GradleTask --no-daemon"
-        if (-not (Start-DetachedViaCmd -WorkDir $Root -InnerCmd $inner -OutLog $outLog -ErrLog $errLog)) {
+        $bootEnv = @(
+            'set JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8 -Djavax.net.ssl.trustStoreType=Windows-ROOT',
+            'set GRADLE_OPTS=-Xmx512m -Dorg.gradle.daemon=false -Djavax.net.ssl.trustStoreType=Windows-ROOT'
+        )
+        if ($env:JAVA_HOME) {
+            $bootEnv = @("set JAVA_HOME=$($env:JAVA_HOME)", 'set PATH=%JAVA_HOME%\bin;%PATH%') + $bootEnv
+        }
+        if (-not (Start-DetachedViaCmd -WorkDir $Root -InnerCmd $inner -OutLog $outLog -ErrLog $errLog -EnvLines $bootEnv)) {
             continue
         }
         if ((Wait-HttpOk $health 300) -or (Wait-HttpOk $HealthUrl 15)) {
