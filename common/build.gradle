@@ -1,0 +1,21 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm'
+    id 'java-library'
+    id 'java-test-fixtures'
+}
+
+dependencies {
+    // DTOs only — no Spring Boot here
+    // 【技巧】testFixtures 是獨立 source set，其 compile classpath 不會沿用 main 的 implementation，
+    //         故明確補上 Kotlin stdlib（版本由 Spring Boot BOM 的 dependencyManagement 決定）
+    testFixturesImplementation 'org.jetbrains.kotlin:kotlin-stdlib'
+}
+
+// 【技巧】testFixtures 全面改走 Kotlin 來源目錄（原 src/testFixtures/java 已移除）
+sourceSets {
+    testFixtures {
+        kotlin {
+            srcDirs = ['src/testFixtures/kotlin']
+        }
+    }
+}

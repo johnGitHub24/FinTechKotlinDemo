@@ -1,0 +1,43 @@
+// =============================================================================
+// gateway — build.gradle（Kotlin）
+// 【職責】Spring Cloud Gateway MVC 入口模組（:8080）的建置設定
+// 【技巧】kotlin.jvm + kotlin.plugin.spring（等同 all-open：Spring 需要非 final 類別／方法）；
+//         無 JPA Entity 故不套 kotlin.plugin.jpa；無 Lombok（Kotlin 屬性即取代 getter／setter）
+// 【概念】springBoot.mainClass 明確指向 GatewayApplication（Kotlin companion @JvmStatic main），
+//         避免 bootRun／bootJar 誤挑到 *Kt facade 類別
+// =============================================================================
+
+plugins {
+    id 'org.jetbrains.kotlin.jvm'
+    id 'org.jetbrains.kotlin.plugin.spring'
+    id 'org.springframework.boot'
+}
+
+bootJar {
+    archiveFileName = 'app.jar'
+}
+
+dependencies {
+    implementation project(':common')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+    implementation 'org.springframework.cloud:spring-cloud-gateway-server-mvc'
+    // 【技巧】jackson-module-kotlin／kotlin-reflect 由 root subprojects 統一注入
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+springBoot {
+    mainClass = 'com.fintech.demo.gateway.GatewayApplication'
+}
+
+tasks.named('bootRun') {
+    jvmArgs = [
+            '-Dfile.encoding=UTF-8',
+            '-Dstdout.encoding=UTF-8',
+            '-Dstderr.encoding=UTF-8',
+            '-Dsun.stdout.encoding=UTF-8',
+            '-Dsun.stderr.encoding=UTF-8'
+    ]
+}

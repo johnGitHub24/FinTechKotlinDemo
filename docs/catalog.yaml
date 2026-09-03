@@ -1,0 +1,156 @@
+# FinTechKotlinDemo docs catalog — 精簡傳承清單
+# 權威 MD：`_md/` · 瀏覽 HTML：同路徑 .html · 產生：`.\scripts\generate-docs-html.ps1`
+# 入口：docs/index.html · 總驗收：docs/驗收清單.md
+
+docs:
+  - id: why
+    section: guides
+    group: 權威／產品
+    title: 技術次序與架構為什麼
+    md: _md/guides/why.md
+    html: guides/why.html
+
+  - id: fusion
+    section: guides
+    group: 權威／產品
+    title: 技術融合對照
+    md: _md/guides/fusion.md
+    html: guides/fusion.html
+
+  - id: story-ui
+    section: guides
+    group: 權威／產品
+    title: 產品劇情-前台與後台
+    md: _md/guides/story-ui.md
+    html: guides/story-ui.html
+
+  - id: story-rbac
+    section: guides
+    group: 權威／產品
+    title: 產品劇情與RBAC
+    md: _md/guides/story-rbac.md
+    html: guides/story-rbac.html
+
+  - id: spec
+    section: guides
+    group: 權威／產品
+    title: FinTechKotlinDemo-SPEC（權威規格）
+    md: _md/guides/spec.md
+    html: guides/spec.html
+
+  - id: claude
+    section: guides
+    group: 權威／產品
+    title: CLAUDE.md（專案規則）
+    md: _md/guides/claude.md
+    html: guides/claude.html
+
+  - id: engineering-norms
+    section: guides
+    group: 權威／產品
+    title: 工程規範（SDD／TDD／Harness／Loop）
+    md: _md/guides/engineering-norms.md
+    html: guides/engineering-norms.html
+
+  - id: architecture
+    section: architecture
+    group: 架構／設定
+    title: architecture
+    md: _md/architecture/architecture.md
+    html: architecture/architecture.html
+
+  - id: eng-config
+    section: architecture
+    group: 架構／設定
+    title: engineering-config
+    md: _md/architecture/engineering-config.md
+    html: architecture/engineering-config.html
+
+  - id: distributed
+    section: architecture
+    group: 架構／設定
+    title: 分散式系統落地
+    md: _md/architecture/distributed.md
+    html: architecture/distributed.html
+
+  - id: api-spec
+    section: architecture
+    group: 架構／設定
+    title: API規格書
+    md: _md/architecture/api-spec.md
+    html: architecture/api-spec.html
+
+  - id: db
+    section: architecture
+    group: 資料／驗證
+    title: 資料庫設計
+    md: _md/architecture/db.md
+    html: architecture/db.html
+
+  - id: testing
+    section: architecture
+    group: 資料／驗證
+    title: testing
+    md: _md/architecture/testing.md
+    html: architecture/testing.html
+
+  - id: verify-design
+    section: architecture
+    group: 資料／驗證
+    title: 驗證設計
+    md: _md/architecture/verify-design.md
+    html: architecture/verify-design.html
+
+  - id: k8s-tips
+    section: deploy
+    group: 部署
+    title: K8s跑通與驗證技巧
+    md: _md/deploy/k8s-tips.md
+    html: deploy/k8s-tips.html
+
+  - id: stages-md
+    section: deploy
+    group: 部署
+    title: 上線部署階段層次
+    md: _md/deploy/stages.md
+    html: deploy/stages-doc.html
+
+  - id: deploy-readme
+    section: deploy
+    group: 部署
+    title: deploy/README
+    md: _md/deploy/deploy-readme.md
+    html: deploy/deploy-readme.html
+
+portals:
+  - id: learning-map
+    title: 學習導引地圖
+    html: portals/learning-map.html
+
+  - id: loop-guide
+    title: 部署跑通 · Loop Engineering
+    html: portals/loop-guide.html
+
+  - id: stages
+    title: 上線部署階段層次（S0→S6）
+    html: portals/stages.html
+
+  - id: boot-entrypoint
+    title: 啟動流程 · EntryPoint
+    html: portals/boot-entrypoint.html
+
+  - id: demo-flow
+    title: 啟動與 Demo 運作流程
+    html: portals/demo-flow.html
+
+  - id: handbook
+    title: 完整學習手冊
+    html: portals/handbook.html
+
+  - id: codeGraphic
+    title: CodeGraphic
+    html: portals/codeGraphic.html
+
+  - id: swagger
+    title: Swagger UI
+    html: portals/swagger.html

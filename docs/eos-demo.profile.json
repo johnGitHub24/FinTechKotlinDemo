@@ -1,0 +1,6 @@
+{
+  "profile": "fintech-multi-service",
+  "presentationLayer": false,
+  "demoPresentation": "off",
+  "_comment": "多服務 Demo 走 demo/（FinTechDemo -WithDemo），非 TradingRDBS 同埠 SVP。建置習慣仍對齊 RDBS／TradingKotlinDemo：Gradle bootRun、勿綠箭頭。"
+}

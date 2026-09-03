@@ -1,0 +1,67 @@
+plugins {
+    id 'org.springframework.boot'
+    // 【技巧】kotlin-jpa（noarg）：為 @Entity／@MappedSuperclass／@Embeddable 合成無參建構子，
+    //         Hibernate 才能反射實例化 Kotlin 一般 class 的 Entity（本模組 Entity 禁用 data class）
+    id 'org.jetbrains.kotlin.plugin.jpa'
+}
+
+// 【技巧】allopen：Kotlin class 預設 final，Hibernate 需要可繼承才能做懶加載代理。
+//         kotlin-spring（root subprojects 已套用）只開 @Component 家族，JPA 註解要在這裡補。
+// 【概念】只開放 JPA 三個註解，其餘類別維持 final，保留 Kotlin 的預設封閉性。
+apply plugin: 'org.jetbrains.kotlin.plugin.allopen'
+
+allOpen {
+    annotation 'jakarta.persistence.Entity'
+    annotation 'jakarta.persistence.MappedSuperclass'
+    annotation 'jakarta.persistence.Embeddable'
+}
+
+// 【技巧】全模組改走 Kotlin 來源目錄（原 src/main/java、src/test/java 已移除）
+sourceSets {
+    main {
+        kotlin {
+            srcDirs = ['src/main/kotlin']
+        }
+    }
+    test {
+        kotlin {
+            srcDirs = ['src/test/kotlin']
+        }
+    }
+}
+
+springBoot {
+    // 【技巧】OrderServiceApplication 以 companion object + @JvmStatic main 宣告，
+    //         JVM 主類即為本類（非 OrderServiceApplicationKt），與此設定一致
+    mainClass = 'com.fintech.demo.order.OrderServiceApplication'
+}
+
+bootJar {
+    archiveFileName = 'app.jar'
+}
+
+tasks.named('bootRun') {
+    jvmArgs += ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8']
+}
+
+dependencies {
+    implementation project(':common')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+    implementation 'org.springframework.kafka:spring-kafka'
+    implementation 'org.springframework.boot:spring-boot-starter-aop'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0'
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.5'
+    // 【技巧】implementation（非 runtimeOnly）：H2TcpConfig 編譯期要用 org.h2.tools.Server
+    implementation 'com.h2database:h2'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation testFixtures(project(':common'))
+}

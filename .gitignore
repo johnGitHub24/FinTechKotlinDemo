@@ -1,0 +1,36 @@
+# All hidden files/dirs — local only (exception: this file)
+.*
+!.gitignore
+
+!.github/
+!.github/**
+build/
+out/
+bin/
+*.iml
+*.log
+hs_err_pid*.log
+replay_pid*.log
+bash.exe.stackdump
+node_modules/
+**/node_modules/
+frontend/dist/
+*.zip
+**/__pycache__/
+*.pyc
+Thumbs.db
+scripts/package-lock.json
+docs/javadoc/
+docs/tools/node_modules/
+docs/_md/
+docs/tools/package-lock.json
+logs/
+.gradle-home/
+compile-out.txt
+check-out.txt
+compile-kotlin.log
+boot-order.txt
+
+
+# eos-minimal onboard
+.env

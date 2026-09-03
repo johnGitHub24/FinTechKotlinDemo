@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTechKotlinDemo — 分散式系統落地</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>:root {
+  --bg:#f5f7fa; --surface:#fff; --surface2:#eef2f6; --border:#d5dde6;
+  --text:#1f2937; --muted:#5b6b7c; --accent:#0d7377; --warn:#b45309;
+}
+*, *::before, *::after { box-sizing:border-box; }
+body { margin:0; font-family:"Segoe UI","Microsoft JhengHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+header.top {
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,#e6f3f2 0%,#e8eef5 55%,#f5f7fa 100%);
+  padding:0.9rem 1.25rem;
+}
+header.top h1 { font-size:1.2rem; margin:0 0 0.25rem; }
+header.top .sub { color:var(--muted); font-size:0.85rem; margin:0 0 0.45rem; }
+header.top .links a { color:var(--accent); text-decoration:none; margin-right:0.85rem; font-size:0.82rem; }
+main { max-width:900px; padding:1.25rem 1.5rem 3rem; margin:0 auto; }
+.gate { background:var(--surface2); border-left:3px solid var(--accent); padding:0.55rem 0.85rem; font-size:0.85rem; margin-bottom:1rem; border-radius:0 6px 6px 0; }
+.md-body h1 { font-size:1.55rem; margin:0 0 0.75rem; padding-bottom:0.4rem; border-bottom:2px solid var(--accent); }
+.md-body h2 { font-size:1.2rem; margin:1.5rem 0 0.55rem; color:#0f4c5c; }
+.md-body h3 { font-size:1.02rem; margin:1.1rem 0 0.4rem; color:var(--accent); }
+.md-body p, .md-body li { color:#334155; margin-bottom:0.45rem; }
+.md-body ul, .md-body ol { padding-left:1.35rem; margin:0.4rem 0 0.85rem; }
+.md-body blockquote { border-left:3px solid var(--warn); background:var(--surface2); padding:0.55rem 0.9rem; margin:0.75rem 0; color:var(--muted); font-size:0.9rem; }
+.md-body table { width:100%; border-collapse:collapse; font-size:0.85rem; margin:0.85rem 0; background:var(--surface); }
+.md-body th, .md-body td { border:1px solid var(--border); padding:0.4rem 0.55rem; vertical-align:top; text-align:left; }
+.md-body th { background:var(--surface2); color:var(--accent); }
+.md-body code { background:#e8eef3; padding:0.1rem 0.35rem; border-radius:4px; font-size:0.85em; color:#0f4c5c; }
+.md-body pre { background:#1e293b; color:#e2e8f0; padding:0.9rem 1rem; border-radius:8px; overflow-x:auto; font-size:0.8rem; margin:0.75rem 0; }
+.md-body pre code { background:transparent; color:inherit; padding:0; }
+.md-body a { color:var(--accent); }
+.md-body hr { border:none; border-top:1px solid var(--border); margin:1.25rem 0; }
+.md-body .mermaid { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.85rem; margin:0.85rem 0; }
+.mermaid .note rect { fill:#fff8e6 !important; stroke:#d5dde6 !important; }
+.mermaid .note text, .mermaid .note tspan { fill:#1f2937 !important; }</style>
+</head>
+<body>
+  <header class="top">
+    <h1>分散式系統落地</h1>
+    <p class="sub">來源（IDE 編輯）：<code>_md/architecture/distributed.md</code> · 重跑：<code>.\scripts\generate-docs-html.ps1</code></p>
+    <p class="links">
+      <a href="../index.html">統一學習入口</a>
+      <a href="../portals/learning-map.html">學習導引地圖</a>
+      <a href="../md-reader.html">MD 閱讀器</a>
+      <a href="../portals/swagger.html">Swagger</a>
+    </p>
+  </header>
+  <main>
+    <div class="gate">請開本 HTML（或經 stub 導向）。勿依賴 raw <code>.md</code> 瀏覽。</div>
+    <article class="md-body">
+<h1>FinTechKotlinDemo — 分散式系統落地（微服務 × Kafka × Redis）</h1>
+<blockquote>
+<p>展示主敘事：<strong>Distributed System Demo</strong>（不是單機 CRUD）。</p>
+</blockquote>
+<h2>三個業務微服務（至少）</h2>
+<table>
+<thead>
+<tr>
+<th>服務</th>
+<th>埠</th>
+<th>職責</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>order-service</code></td>
+<td>8081</td>
+<td>登入 JWT、訂單、審計、發 Kafka；<strong>WebConfig CORS</strong></td>
+</tr>
+<tr>
+<td><code>risk-service</code></td>
+<td>8082</td>
+<td>名義金額風控（Feign 被叫）</td>
+</tr>
+<tr>
+<td><code>account-service</code></td>
+<td>8084</td>
+<td>餘額／持倉帳本、<strong>Redis cache</strong>、消費 trade-events</td>
+</tr>
+<tr>
+<td><code>job-service</code></td>
+<td>8083</td>
+<td>排程輔助（非業務主鏈）</td>
+</tr>
+<tr>
+<td><code>gateway</code></td>
+<td>8080</td>
+<td>依路徑路由到 order／account；<strong>RateLimitWebFilter</strong></td>
+</tr>
+</tbody></table>
+<h2>Kafka Event Bus</h2>
+<pre><code class="language-text">POST /api/orders
+   └─ Producer → topic order-events
+        └─ order Consumer → Feign risk → 改訂單 ACCEPTED
+             └─ Producer → topic trade-events
+                  └─ account Consumer → 入帳 + 清 Redis cache
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Producer</th>
+<th>Consumer</th>
+<th>之後做什麼</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>order-events</code></td>
+<td>order</td>
+<td>order</td>
+<td>呼叫 <strong>risk-service</strong>，執行帳務編排</td>
+</tr>
+<tr>
+<td><code>trade-events</code></td>
+<td>order</td>
+<td><strong>account</strong></td>
+<td>更新現金／持倉，<strong>evict Redis</strong></td>
+</tr>
+</tbody></table>
+<ul>
+<li>預設 <code>fintech.kafka.enabled=false</code>（單元／整合測試與 standalone 不依賴 broker）</li>
+<li>Demo：<code>docker compose up -d</code> + <code>--spring.profiles.active=demo</code>（order <strong>與</strong> account 都開 demo）</li>
+</ul>
+<h2>Redis Cache</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>落點</td>
+<td><strong>account-service</strong></td>
+</tr>
+<tr>
+<td>Key</td>
+<td><code>account:{userId}</code>、<code>positions:{userId}</code></td>
+</tr>
+<tr>
+<td>TTL</td>
+<td>600s（<code>fintech.redis.ttl-seconds</code>；種子啟動會預熱 key）</td>
+</tr>
+<tr>
+<td>失效</td>
+<td>入帳（Kafka／Feign apply-trade）後 <code>evict</code></td>
+</tr>
+<tr>
+<td>本機 Demo</td>
+<td>預設 <code>fintech.redis.enabled=true</code>；<code>開啟Demo.cmd</code> 會 <code>docker compose up -d redis</code>（<code>-SkipDocker</code> 才略過）</td>
+</tr>
+<tr>
+<td>測試</td>
+<td><code>src/test/resources/application.properties</code> 關 Redis＋exclude autoconfig</td>
+</tr>
+<tr>
+<td>連線失敗</td>
+<td>QueryService warn 後改打 H2，不擋查詢</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Note：</strong>只有 account 連 <code>localhost:6379</code>。order／risk／gateway／job 本機預設不連 Redis；開 Redis 不會改那些服務的行為。</p>
+</blockquote>
+<h3 id="redis-evict">NOTE：evict 是什麼？</h3>
+<p><strong>evict = 刪掉快取 key</strong>，不是刪帳本。正式資料在 H2 <code>accountdb</code>；Redis 只加速讀。</p>
+<ol>
+<li>讀：先 Redis → miss 再 H2 → 回填快取（TTL 600s）。</li>
+<li>寫後 evict：入帳成功刪 <code>account:{id}</code>／<code>positions:{id}</code>，下次讀到新數字。</li>
+<li>觸發：Feign <code>apply-trade</code>、<code>TradeEventConsumer</code> 入帳後 → <code>queryService.evict(userId)</code>。</li>
+</ol>
+<blockquote>
+<p>若不 evict 會髒讀。讀碼：<code>AccountQueryService.evict</code>。手冊：<a href="../portals/handbook.html#redis-evict">handbook §4</a> · <a href="./db.html#redis-evict">db.html</a>。</p>
+</blockquote>
+<h2 id="account-sync-rollback">雙路徑一致性</h2>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>行為</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kafka Demo</td>
+<td>trade-events → account 最終一致（kafka=true 時程式略過 Feign，不必關 feign-sync）</td>
+</tr>
+<tr>
+<td>Feign sync（本機預設）</td>
+<td><code>fintech.account.feign-sync=true</code> 且 kafka=false → order 同步打 account 內部 API（Gateway Portal 讀 account 才對得上）</td>
+</tr>
+<tr>
+<td>Standalone</td>
+<td>只起 order：改 <code>feign-sync=false</code>；portal 直打 :8081 讀本機帳本</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>NOTE（失敗與 rollback／未來擴增）：</strong></p>
+<ul>
+<li><strong>Feign</strong>：<code>AccountSyncService.syncTrade</code> 失敗拋錯 → <code>TradingService.execute</code> 的 <code>@Transactional</code> <strong>回滾 order DB</strong>（單庫回滾，不是 Saga 補償）。</li>
+<li><strong>Kafka</strong>：order <strong>先 commit</strong> 再 <code>publishAfterCommit</code>；account 消費失敗<strong>不會</strong>自動 rollback order；<strong>目前沒有</strong> Saga／TCC／補償交易。</li>
+<li><strong>未來可擴增（Kafka 路徑）</strong>：補償交易（沖銷 order／compensate topic）、編排式 Saga、或 TCC；接到 <code>TradeEventConsumer</code>／outbox 即可演進，不必改雙庫邊界。</li>
+<li>詳表：<a href="../portals/handbook.html#account-sync-rollback">handbook §5.7.1</a> · <a href="./db.html#account-sync-rollback">db.html</a>。</li>
+</ul>
+</blockquote>
+<h2 id="monitoring-start">NOTE：Prometheus／Grafana 啟動與運作</h2>
+<p>本專案<strong>不自寫</strong>監控程式；Docker 映像 + 業務 Actuator。埠：Grafana <code>:3000</code>（admin／admin）、Prometheus <code>:9090</code>。</p>
+<table>
+<thead><tr><th>啟動</th><th>指令</th></tr></thead>
+<tbody>
+<tr><td>一鍵 Demo</td><td><code>.\開啟Demo.cmd</code> → <code>Ensure-Monitoring</code></td></tr>
+<tr><td>只起監控</td><td><code>docker compose --profile monitoring up -d prometheus grafana</code></td></tr>
+<tr><td>無 Docker</td><td><code>.\demo\start-monitoring-local.ps1</code></td></tr>
+</tbody>
+</table>
+<p><strong>設定：</strong><code>docker-compose.yml</code>（profile <code>monitoring</code>）· <code>monitoring/prometheus.yml</code>（scrape <code>host.docker.internal:808x/actuator/prometheus</code>，15s）·
+Grafana provisioning（datasource → <code>http://prometheus:9090</code>）· <code>monitoring/grafana/dashboards/fintech-demo.json</code>。</p>
+<p><strong>資料流：</strong>JVM Micrometer → <code>/actuator/prometheus</code> → Prometheus 帳本 → Grafana 畫圖。容器 Healthy ≠ Targets UP（業務沒起則 Targets DOWN）。</p>
+<blockquote>
+<p>完整教學：<a href="../portals/handbook.html#monitoring-start">handbook §6.1</a> · 腳本：<a href="../portals/demo-scripts.html#monitoring-start">demo-scripts</a> · <a href="./testing.html#monitoring-start">testing.html</a>。</p>
+</blockquote>
+<h2>Gateway 路由</h2>
+<ul>
+<li><code>/api/accounts/**</code>、<code>/api/positions</code> → account:8084</li>
+<li>其餘 <code>/api/**</code> → order:8081</li>
+<li><strong>限流</strong>：<code>RateLimitWebFilter</code>（<code>fintech.gateway.rate-limit.*</code>）；超限 429</li>
+</ul>
+<p>前端 Vite：standalone 預設 <code>:8081</code>；分散式設 <code>VITE_API_TARGET=http://localhost:8080</code>。<br>Order 另有 <code>WebConfig</code> CORS（允許 <code>:5173</code> 直連，不必只靠 proxy）。</p>
+<h2>驗證</h2>
+<pre><code class="language-powershell">.\scripts\check.ps1
+.\scripts\check-k8s.ps1          # 應含 account-service（只 kustomize，不連 API）
+.\scripts\verify-pipeline.ps1 -Up -Smoke  # compose + health 煙霧
+</code></pre>
+<p>K8s／kind／Docker 跑通規則與故障排除（含 <code>connection refused</code> 解法）：<br><a href="../deploy/k8s-tips.html"><code>K8s跑通與驗證技巧</code></a></p>
+<p>逐層打通到可部署／上線（S0→S6）：<br><a href="../deploy/stages-doc.html"><code>上線部署階段層次（MD）</code></a> · <a href="../deploy/stages-doc.html"><code>上線部署階段層次（互動）</code></a></p>
+<p>完整架構圖：<a href="./architecture.html"><code>architecture</code></a></p>
+
+    </article>
+  </main>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "base",
+      securityLevel: "loose",
+      themeVariables: {
+        primaryColor: "#e6f3f2",
+        primaryTextColor: "#1f2937",
+        primaryBorderColor: "#0d7377",
+        lineColor: "#5b6b7c",
+        secondaryColor: "#eef2f6",
+        tertiaryColor: "#ffffff",
+        noteBkgColor: "#fff8e6",
+        noteTextColor: "#1f2937",
+        noteBorderColor: "#d5dde6",
+        background: "#ffffff",
+        mainBkg: "#ffffff",
+        actorBkg: "#e6f3f2",
+        actorTextColor: "#1f2937",
+        actorBorder: "#0d7377",
+        signalColor: "#1f2937",
+        signalTextColor: "#1f2937"
+      }
+    });
+  </script>
+</body>
+</html>

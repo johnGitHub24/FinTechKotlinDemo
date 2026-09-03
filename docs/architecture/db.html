@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTechKotlinDemo — 資料庫設計</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>:root {
+  --bg:#f5f7fa; --surface:#fff; --surface2:#eef2f6; --border:#d5dde6;
+  --text:#1f2937; --muted:#5b6b7c; --accent:#0d7377; --warn:#b45309;
+}
+*, *::before, *::after { box-sizing:border-box; }
+body { margin:0; font-family:"Segoe UI","Microsoft JhengHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+header.top {
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,#e6f3f2 0%,#e8eef5 55%,#f5f7fa 100%);
+  padding:0.9rem 1.25rem;
+}
+header.top h1 { font-size:1.2rem; margin:0 0 0.25rem; }
+header.top .sub { color:var(--muted); font-size:0.85rem; margin:0 0 0.45rem; }
+header.top .links a { color:var(--accent); text-decoration:none; margin-right:0.85rem; font-size:0.82rem; }
+main { max-width:900px; padding:1.25rem 1.5rem 3rem; margin:0 auto; }
+.gate { background:var(--surface2); border-left:3px solid var(--accent); padding:0.55rem 0.85rem; font-size:0.85rem; margin-bottom:1rem; border-radius:0 6px 6px 0; }
+.md-body h1 { font-size:1.55rem; margin:0 0 0.75rem; padding-bottom:0.4rem; border-bottom:2px solid var(--accent); }
+.md-body h2 { font-size:1.2rem; margin:1.5rem 0 0.55rem; color:#0f4c5c; }
+.md-body h3 { font-size:1.02rem; margin:1.1rem 0 0.4rem; color:var(--accent); }
+.md-body p, .md-body li { color:#334155; margin-bottom:0.45rem; }
+.md-body ul, .md-body ol { padding-left:1.35rem; margin:0.4rem 0 0.85rem; }
+.md-body blockquote { border-left:3px solid var(--warn); background:var(--surface2); padding:0.55rem 0.9rem; margin:0.75rem 0; color:var(--muted); font-size:0.9rem; }
+.md-body table { width:100%; border-collapse:collapse; font-size:0.85rem; margin:0.85rem 0; background:var(--surface); }
+.md-body th, .md-body td { border:1px solid var(--border); padding:0.4rem 0.55rem; vertical-align:top; text-align:left; }
+.md-body th { background:var(--surface2); color:var(--accent); }
+.md-body code { background:#e8eef3; padding:0.1rem 0.35rem; border-radius:4px; font-size:0.85em; color:#0f4c5c; }
+.md-body pre { background:#1e293b; color:#e2e8f0; padding:0.9rem 1rem; border-radius:8px; overflow-x:auto; font-size:0.8rem; margin:0.75rem 0; }
+.md-body pre code { background:transparent; color:inherit; padding:0; }
+.md-body a { color:var(--accent); }
+.md-body hr { border:none; border-top:1px solid var(--border); margin:1.25rem 0; }
+.md-body .mermaid { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.85rem; margin:0.85rem 0; }
+.mermaid .note rect { fill:#fff8e6 !important; stroke:#d5dde6 !important; }
+.mermaid .note text, .mermaid .note tspan { fill:#1f2937 !important; }</style>
+</head>
+<body>
+  <header class="top">
+    <h1>資料庫設計</h1>
+    <p class="sub">來源（IDE 編輯）：<code>_md/architecture/db.md</code> · 重跑：<code>.\scripts\generate-docs-html.ps1</code></p>
+    <p class="links">
+      <a href="../index.html">統一學習入口</a>
+      <a href="../portals/learning-map.html">學習導引地圖</a>
+      <a href="../portals/handbook.html#ch05">學習手冊 · ER 章</a>
+      <a href="../md-reader.html">MD 閱讀器</a>
+      <a href="../portals/swagger.html">Swagger</a>
+    </p>
+  </header>
+  <main>
+    <div class="gate">請開本 HTML（或經 stub 導向）。勿依賴 raw <code>.md</code> 瀏覽。雙庫教學敘事見 <a href="../portals/handbook.html#ch05">handbook §5 雙庫與 ER</a>。</div>
+    <article class="md-body">
+<h1>FinTechKotlinDemo — 資料庫設計</h1>
+
+<h2>教學介紹：本機 Demo 是兩個 H2</h2>
+<p><strong>是的，本機 Demo 預設就是兩個資料庫</strong>（兩個獨立的 H2 記憶體庫），<strong>不是</strong>同一個 DB 裡只分表而已。risk、job、gateway 沒有自己的業務表。</p>
+
+<h3>兩個庫長什麼樣</h3>
+<table>
+<thead>
+<tr>
+<th>服務</th>
+<th>資料庫（本機）</th>
+<th>主要表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>order-service :8081</td>
+<td><code>jdbc:h2:mem:fintechdemo</code></td>
+<td>users、orders、audit_log，<strong>還有</strong> accounts、positions</td>
+</tr>
+<tr>
+<td>account-service :8084</td>
+<td><code>jdbc:h2:mem:accountdb</code></td>
+<td>accounts、positions</td>
+</tr>
+</tbody></table>
+<ul>
+<li>表名 <code>accounts</code>／<code>positions</code> 在兩邊<strong>各有一份</strong>，但在<strong>不同服務、不同 H2 實例</strong>裡。</li>
+<li>兩邊<strong>沒有跨庫 FK</strong>，只靠 <code>user_id</code> 約定對齊（種子：1＝trader1、2＝admin）。</li>
+</ul>
+
+<h3>為什麼要這樣運作？</h3>
+<p>這是<strong>微服務拆邊界</strong>的 Demo 設計，不是 bug：</p>
+<h3>三種架構怎麼看</h3>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>長相</th>
+<th>優點</th>
+<th>代價</th>
+<th>適合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>單體 + 單 DB</td>
+<td>一個 Spring Boot + 一個資料庫</td>
+<td>最簡單；交易一致性好處理；很少同步問題</td>
+<td>模組容易耦合；不容易練分散式</td>
+<td>CRUD 初學、先做功能</td>
+</tr>
+<tr>
+<td>微服務 + 共用 DB</td>
+<td>多個服務共用同一個 DB</td>
+<td>比雙庫簡單；查詢方便</td>
+<td>服務邊界容易被資料表打穿</td>
+<td>過渡期拆服務</td>
+</tr>
+<tr>
+<td><strong>微服務 + 各自 DB</strong></td>
+<td><strong>每個服務管理自己的資料</strong></td>
+<td><strong>邊界清楚</strong>；能練 Feign／Kafka／source of truth</td>
+<td><strong>最複雜</strong>；要處理同步、重試、最終一致性</td>
+<td><strong>本專案目前架構</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>本專案刻意選第三種，不是因為單 DB 做不到，而是因為要練「服務拆開後，資料怎麼同步」這件事。</p>
+</blockquote>
+<h3>初學者怎麼走比較順</h3>
+<ol>
+<li><strong>先學 單體 + 單 DB</strong>：先把 CRUD、JPA、交易流程、<code>@Transactional</code> 搞懂。</li>
+<li><strong>再看 微服務 + 共用 DB</strong>：理解 API 雖然拆了，但資料仍可能共用。</li>
+<li><strong>最後練 微服務 + 各自 DB</strong>：開始面對同步、Feign、Kafka、source of truth、最終一致性。</li>
+</ol>
+<blockquote>
+<p><strong>白話：</strong>先學「一台店怎麼營業」，再學「分店怎麼分工」，最後才學「分店之間帳怎麼對」。FinTechKotlinDemo 目前就是第三階段。</p>
+</blockquote>
+<ol>
+<li><strong>各服務管自己的資料</strong> — order：登入／下單／審計；account：餘額／持倉（Portal 看的「正式帳本」）。</li>
+<li><strong>order 裡仍有一份 accounts／positions</strong>（<em>order 本機複本</em>／<em>standalone 帳本</em>）— 只起 order 也能練成交；成交時 order 先改自己庫，再同步到 account。</li>
+<li><strong>Portal 走 Gateway → account-service</strong> — 後台餘額／持倉讀的是 <code>accountdb</code>，不是 order 那份。</li>
+</ol>
+
+<h3>平常 Demo 成交（execute）怎麼跑？</h3>
+<ol>
+<li>order 讀 <strong>order 庫</strong> 的 accounts → 送 risk 風控</li>
+<li>風控過 → 改 <strong>order 庫</strong> 的 accounts／positions</li>
+<li>再<strong>同步</strong>到 account-service（Feign <code>apply-trade</code>，或 Kafka <code>trade-events</code>）</li>
+<li>Portal 查餘額 → 讀 <strong>account 庫</strong></li>
+</ol>
+<p>若只改 order 庫、沒同步到 account，Portal 就會<strong>不同步</strong>（因此預設 <code>fintech.account.feign-sync: true</code>）。</p>
+<div class="mermaid">
+flowchart LR
+  subgraph ODB["order DB · fintechdemo"]
+    U[users / orders]
+    OA[accounts 本機複本]
+    OP[positions 本機複本]
+  end
+  subgraph ADB["account DB · accountdb"]
+    AA[accounts 正式]
+    AP[positions 正式]
+  end
+  EX[order 成交 execute] --> OA
+  EX --> OP
+  EX -->|"Feign 或 Kafka"| AA
+  EX --> AP
+  Portal["Portal / 前台"] -->|Gateway| AA
+</div>
+<blockquote>
+<p><strong>一句話：</strong>兩個 H2、兩份帳本表名相同但不在同一庫；<strong>畫面看 account</strong>，<strong>成交先改 order 再同步</strong>。docker 可改 PostgreSQL，邊界不變。</p>
+<p><strong>用詞：</strong><em>order 本機複本</em>＝order-service 內 H2 的 accounts／positions（成交內部用）；<em>正式帳本</em>＝account-service 的 accounts／positions（Portal 讀這裡）。舊稿偶爾寫「便道」，語意相同，已改為上述說法。</p>
+</blockquote>
+
+<h3 id="account-sync-rollback">NOTE：account 更新失敗 → order 如何 rollback？</h3>
+<p><code>TradingService.execute</code> 先改 order DB，再同步 account。現況只有「部分機制」，不是完整 Saga／TCC：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>開關</th>
+<th>account 失敗時</th>
+<th>機制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Feign 同步</strong></td>
+<td><code>fintech.account.feign-sync=true</code> 且 <code>fintech.kafka.enabled=false</code></td>
+<td><strong>會</strong> rollback order 交易</td>
+<td><code>AccountSyncService.syncTrade</code> 拋 <code>BusinessException</code> → 同方法 <code>@Transactional</code> 回滾（訂單不留 <code>ACCEPTED</code>、本機帳本不留該次扣款）。這是 order <strong>單庫</strong>回滾，不是呼叫 account 反向沖銷。</td>
+</tr>
+<tr>
+<td><strong>Kafka</strong></td>
+<td><code>fintech.kafka.enabled=true</code></td>
+<td><strong>不會</strong> rollback order</td>
+<td><code>syncTrade</code> 略過 Feign；<code>TradeEventPublisher.publishAfterCommit</code> 先 commit 再發 <code>trade-events</code> → account 最終一致。消費失敗<strong>目前無</strong>自動把 order 改回；<strong>尚無</strong> Saga／TCC／補償（預留擴增點）。</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>NOTE：</strong>Demo 刻意簡化。<strong>未來可擴增（Kafka）</strong>：補償交易（沖銷／compensate topic）、編排式 Saga、或 TCC；接到 consumer／outbox 即可，雙庫邊界不變。手冊：<a href="../portals/handbook.html#account-sync-rollback">handbook §5.7.1</a>；開關：<a href="./distributed.html#account-sync-rollback">distributed.html</a>。</p>
+</blockquote>
+
+<h2>引擎與擁有者</h2>
+<table>
+<thead>
+<tr>
+<th>服務</th>
+<th>本機 H2</th>
+<th>表</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>order-service :8081</td>
+<td><code>jdbc:h2:mem:fintechdemo</code></td>
+<td>users、orders、accounts、positions、audit_log</td>
+<td>登入／訂單／審計；accounts／positions 為 <strong>order 本機複本</strong></td>
+</tr>
+<tr>
+<td>account-service :8084</td>
+<td><code>jdbc:h2:mem:accountdb</code></td>
+<td>accounts、positions</td>
+<td><strong>正式</strong>餘額／持倉（Portal 經 Gateway 讀這裡）</td>
+</tr>
+<tr>
+<td>risk／job／gateway</td>
+<td>—</td>
+<td>（無 JPA 表）</td>
+<td>規則／排程／路由</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>Demo 預設各服務獨立 H2（無跨庫 FK）。docker／demo 可改 PostgreSQL，邊界仍是「order 擁有訂單、account 擁有帳本」。<br>JPA <strong>沒有</strong> <code>@ManyToOne</code>：關聯全是邏輯 <code>user_id</code>／<code>username</code>。</p>
+</blockquote>
+
+<h2 id="h2-conn">H2 連線字串（本機 Demo）</h2>
+<p>兩張表所在的是<strong>兩個不同的 H2 記憶體庫</strong>（各服務各一個 JVM process）。服務關掉，該庫資料就沒了。共通帳密：<code>username=sa</code>、<code>password=</code>（空白）、<code>driver=org.h2.Driver</code>。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>order-service :8081</th>
+<th>account-service :8084</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>設定檔</td>
+<td><code>order-service/src/main/resources/application.yml</code></td>
+<td><code>account-service/src/main/resources/application.yml</code></td>
+</tr>
+<tr>
+<td><strong>Spring JDBC URL</strong><br>（應用程式實際連線）</td>
+<td><code>jdbc:h2:mem:fintechdemo;MODE=PostgreSQL;DB_CLOSE_DELAY=-1</code></td>
+<td><code>jdbc:h2:mem:accountdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1</code></td>
+</tr>
+<tr>
+<td>庫名（mem）</td>
+<td><code>fintechdemo</code></td>
+<td><code>accountdb</code></td>
+</tr>
+<tr>
+<td>H2 Console</td>
+<td><a href="http://localhost:8081/h2-console">http://localhost:8081/h2-console</a><br>登入時 JDBC URL 填<strong>左欄 Spring URL</strong></td>
+<td><a href="http://localhost:8084/h2-console">http://localhost:8084/h2-console</a><br>登入時 JDBC URL 填<strong>右欄 Spring URL</strong></td>
+</tr>
+<tr>
+<td>DataGrip／IntelliJ</td>
+<td><code>jdbc:h2:tcp://localhost:9093/mem:fintechdemo</code><br>（order 須在跑；見啟動 log）</td>
+<td><code>jdbc:h2:tcp://localhost:9094/mem:accountdb</code><br>（account 須在跑；見啟動 log）</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>常見錯誤：</strong>DataGrip 填 <code>jdbc:h2:mem:...</code> 會連到<strong>另一份空庫</strong>（看不到表）。要用 TCP：order <code>9093/mem:fintechdemo</code>、account <code>9094/mem:accountdb</code>。TCP URL 不可寫成 <code>.../mem</code>（缺庫名會 90011）。<br>
+<strong>參數：</strong><code>MODE=PostgreSQL</code>＝SQL 方言靠近 Postgres；<code>DB_CLOSE_DELAY=-1</code>＝JVM 活著就保留 mem 資料。</p>
+</blockquote>
+
+<h2 id="redis-conn">Redis（僅 account，不是帳本）</h2>
+<p>帳本在 H2 <code>accountdb</code>（上表 TCP <code>:9094</code>）。<code>:6379</code> 是讀側快取，<strong>只有 account-service 會連</strong>。</p>
+<table>
+<thead>
+<tr><th>項目</th><th>值</th></tr>
+</thead>
+<tbody>
+<tr><td>Host／Port</td><td><code>127.0.0.1:6379</code>（無密碼；容器名 <code>fintech-demo-redis</code>）</td></tr>
+<tr><td>Key</td><td><code>account:{userId}</code>、<code>positions:{userId}</code></td></tr>
+<tr><td>TTL</td><td>600 秒（<code>fintech.redis.ttl-seconds</code>）</td></tr>
+<tr><td>本機 Demo</td><td>預設 <code>fintech.redis.enabled=true</code>；<code>開啟Demo.cmd</code> 先 <code>docker compose up -d redis</code></td></tr>
+<tr><td>測試</td><td><code>account-service/src/test/resources/application.properties</code> 關掉</td></tr>
+<tr><td>沒開容器</td><td>QueryService warn 後改打 H2，不擋查詢</td></tr>
+</tbody>
+</table>
+<h3 id="redis-evict">NOTE：evict 是什麼？</h3>
+<p><strong>evict = 刪 Redis 快取 key</strong>（<code>account:{userId}</code>、<code>positions:{userId}</code>），<strong>不是</strong>刪 H2 帳本。</p>
+<ul>
+<li><strong>讀</strong>：cache-aside — hit 回傳快取；miss 查 H2 再寫入（TTL 600s）。</li>
+<li><strong>寫後</strong>：入帳（Feign <code>apply-trade</code>／Kafka <code>trade-events</code>）後呼叫 <code>AccountQueryService.evict</code>，避免 Portal 髒讀舊餘額。</li>
+<li>Redis 掛了：降級打 H2，不擋查詢。</li>
+</ul>
+<blockquote>
+<p>教學敘事：<a href="../portals/handbook.html#redis-evict">handbook §4 NOTE</a> · 分散式：<a href="./distributed.html#redis-evict">distributed.html</a>。</p>
+</blockquote>
+
+<h2>ER Model — order DB（fintechdemo）</h2>
+<div class="mermaid">
+erDiagram
+  USERS ||--|| ACCOUNTS : "owns user_id UK"
+  USERS ||--o{ ORDERS : "places user_id"
+  USERS ||--o{ POSITIONS : "holds user_id"
+  USERS }o..o{ AUDIT_LOG : "username soft"
+
+  USERS {
+    bigint id PK
+    varchar username UK
+    varchar password_hash
+    varchar role
+  }
+  ACCOUNTS {
+    bigint id PK
+    bigint user_id UK
+    decimal cash_balance
+    varchar currency
+  }
+  ORDERS {
+    bigint id PK
+    bigint user_id
+    varchar client_order_id UK
+    varchar symbol
+    varchar side
+    int quantity
+    decimal price
+    varchar status
+    timestamp created_at
+    timestamp updated_at
+  }
+  POSITIONS {
+    bigint id PK
+    bigint user_id
+    varchar symbol
+    int quantity
+    decimal avg_price
+  }
+  AUDIT_LOG {
+    bigint id PK
+    varchar action
+    varchar resource
+    varchar detail
+    varchar username
+    timestamp created_at
+  }
+</div>
+<blockquote>
+<p><code>role</code>＝USER／ADMIN；<code>side</code>＝BUY／SELL；<code>status</code>＝PENDING／ACCEPTED／REJECTED／CANCELLED。<br><code>accounts.user_id</code> UNIQUE；<code>positions(user_id,symbol)</code> UNIQUE。<br><code>AUDIT_LOG</code> 以 <code>username</code> 字串對齊 <code>users.username</code>（虛線＝非 DB FK）。此側 accounts／positions 是 <strong>standalone 帳本</strong>（order 本機複本）；正式帳本在 account DB。</p>
+</blockquote>
+
+<h2>ER Model — account DB（accountdb）</h2>
+<div class="mermaid">
+erDiagram
+  ACC_ACCOUNTS {
+    bigint id PK
+    bigint user_id UK
+    decimal cash_balance
+    varchar currency
+  }
+  ACC_POSITIONS {
+    bigint id PK
+    bigint user_id
+    varchar symbol
+    int quantity
+    decimal avg_price
+  }
+  ACC_ACCOUNTS ||--o{ ACC_POSITIONS : "same user_id"
+</div>
+<blockquote>
+<p>表名實際仍是 <code>accounts</code>／<code>positions</code>（圖上加 <code>ACC_</code> 前綴以免與 order 側混淆）。種子 <code>user_id</code> 1／2 對齊 order 的 trader1／admin，<strong>約定式對齊、無跨庫 FK</strong>。</p>
+</blockquote>
+
+<h2>跨庫關係（非 FK：Feign／Kafka）</h2>
+<div class="mermaid">
+flowchart LR
+  subgraph ORD["order :8081 · fintechdemo"]
+    U[users]
+    O[orders]
+    OA[accounts 本機複本]
+    OP[positions 本機複本]
+    A[audit_log]
+  end
+  subgraph ACC["account :8084 · accountdb"]
+    AA[accounts 正式]
+    AP[positions 正式]
+  end
+  O -->|"execute → Feign apply-trade<br/>或 Kafka trade-events"| AA
+  O --> AP
+  U -.->|"user_id 約定"| AA
+  U -.->|"user_id 約定"| AP
+</div>
+<h2>種子資料故事線（必須互相串連）</h2>
+<table>
+<thead>
+<tr>
+<th>用戶</th>
+<th>角色</th>
+<th>餘額</th>
+<th>訂單</th>
+<th>持倉</th>
+<th>審計</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>trader1</td>
+<td>USER</td>
+<td><strong>85000</strong>（100000−15000）</td>
+<td>ACCEPTED BUY AAPL 100@150；PENDING SELL AAPL 10@160；CANCELLED TSLA</td>
+<td>AAPL 100 @150</td>
+<td>ORDER_ACCEPTED／CREATED／CANCELLED</td>
+</tr>
+<tr>
+<td>admin</td>
+<td>ADMIN</td>
+<td>100000</td>
+<td>PENDING BUY MSFT 20@300</td>
+<td>（無）</td>
+<td>ORDER_CREATED</td>
+</tr>
+</tbody></table>
+<p>驗證：<code>TradingFlowIntegrationTest.seedData_shouldLinkAllTables</code> + 前後台 API 整合案例。</p>
+<h2>索引</h2>
+<ul>
+<li><code>orders(user_id, created_at DESC)</code>  </li>
+<li><code>orders(status)</code>  </li>
+<li><code>positions(user_id, symbol)</code> UNIQUE  </li>
+<li><code>accounts(user_id)</code> UNIQUE</li>
+</ul>
+<h2>前後台 API ↔ 表</h2>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>表</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST/GET/DELETE <code>/api/orders*</code></td>
+<td>orders（+ execute 時 accounts／positions／audit_log）</td>
+</tr>
+<tr>
+<td>GET <code>/api/accounts/me</code></td>
+<td>account DB <code>accounts</code>（經 Gateway；order 本機複本僅內部／降級）</td>
+</tr>
+<tr>
+<td>GET <code>/api/positions</code></td>
+<td>account DB <code>positions</code></td>
+</tr>
+<tr>
+<td>GET <code>/api/audit-logs</code></td>
+<td>audit_log</td>
+</tr>
+<tr>
+<td>登入（P2）</td>
+<td>users</td>
+</tr>
+</tbody></table>
+
+    </article>
+  </main>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "base",
+      securityLevel: "loose",
+      themeVariables: {
+        primaryColor: "#e6f3f2",
+        primaryTextColor: "#1f2937",
+        primaryBorderColor: "#0d7377",
+        lineColor: "#5b6b7c",
+        secondaryColor: "#eef2f6",
+        tertiaryColor: "#ffffff",
+        noteBkgColor: "#fff8e6",
+        noteTextColor: "#1f2937",
+        noteBorderColor: "#d5dde6",
+        background: "#ffffff",
+        mainBkg: "#ffffff",
+        actorBkg: "#e6f3f2",
+        actorTextColor: "#1f2937",
+        actorBorder: "#0d7377",
+        signalColor: "#1f2937",
+        signalTextColor: "#1f2937"
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+// =============================================================================
+// account-service — build.gradle（Kotlin）
+// 【職責】帳務／持倉微服務（:8084）的建置設定
+// 【技巧】kotlin.plugin.jpa 產生 Entity 無參建構子；allOpen 讓 @Entity 非 final，
+//         Hibernate 才能建 lazy proxy（Kotlin class 預設 final）
+// 【概念】Kotlin 屬性即 getter／setter，無需 Lombok；jackson-module-kotlin／kotlin-reflect
+//         由 root subprojects 統一注入
+// =============================================================================
+
+plugins {
+    id 'org.jetbrains.kotlin.jvm'
+    id 'org.jetbrains.kotlin.plugin.spring'
+    id 'org.jetbrains.kotlin.plugin.jpa'
+    id 'org.springframework.boot'
+}
+
+bootJar {
+    archiveFileName = 'app.jar'
+}
+
+dependencies {
+    implementation project(':common')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.kafka:spring-kafka'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.5'
+    // 【技巧】implementation（非 runtimeOnly）：H2TcpConfig 編譯期要用 org.h2.tools.Server
+    implementation 'com.h2database:h2'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation testFixtures(project(':common'))
+}
+
+// 【概念】JPA Entity：kotlin-jpa = no-arg 建構子；allOpen = 解除 final 以支援 Hibernate lazy proxy
+allOpen {
+    annotation('jakarta.persistence.Entity')
+    annotation('jakarta.persistence.MappedSuperclass')
+    annotation('jakarta.persistence.Embeddable')
+}
+
+springBoot {
+    mainClass = 'com.fintech.demo.account.AccountServiceApplication'
+}
+
+tasks.named('bootRun') {
+    jvmArgs = [
+            '-Dfile.encoding=UTF-8',
+            '-Dstdout.encoding=UTF-8',
+            '-Dstderr.encoding=UTF-8',
+            '-Dsun.stdout.encoding=UTF-8',
+            '-Dsun.stderr.encoding=UTF-8'
+    ]
+}
