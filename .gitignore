@@ -34,3 +34,7 @@ boot-order.txt
 
 # eos-minimal onboard
 .env
+
+# EOS mechanism 5: manual failure screenshots are not versioned
+docs/manual/shots/_fail-*.png
+docs/ui-smoke/node_modules/

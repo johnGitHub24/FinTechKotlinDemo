@@ -65,7 +65,7 @@
               <td>{{ o.side }}</td>
               <td>{{ o.quantity }}</td>
               <td>{{ o.price }}</td>
-              <td>{{ o.status }}</td>
+              <td data-testid="status-cell">{{ o.status }}</td>
             </tr>
           </tbody>
         </table>

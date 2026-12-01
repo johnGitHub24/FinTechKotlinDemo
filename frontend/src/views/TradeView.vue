@@ -33,7 +33,7 @@
             <input v-model.number="form.price" type="number" step="0.01" min="0.01" />
           </div>
         </div>
-        <button type="button" @click="submit">送出 PENDING</button>
+        <button type="button" data-testid="btn-create" @click="submit">送出 PENDING</button>
         <p v-if="msg" class="ok">{{ msg }}</p>
         <p v-if="error" class="error">{{ error }}</p>
       </div>
@@ -85,10 +85,10 @@
               <td>{{ o.side }}</td>
               <td>{{ o.quantity }}</td>
               <td>{{ o.price }}</td>
-              <td>{{ o.status }}</td>
+              <td data-testid="status-cell">{{ o.status }}</td>
               <td>
-                <button v-if="canAct(o)" type="button" @click="exec(o.id)">成交</button>
-                <button v-if="canAct(o)" class="danger" type="button" @click="cxl(o.id)">取消</button>
+                <button v-if="canAct(o)" type="button" data-testid="btn-execute" @click="exec(o.id)">成交</button>
+                <button v-if="canAct(o)" class="danger" type="button" data-testid="btn-cancel" @click="cxl(o.id)">取消</button>
                 <span v-else class="muted">他人訂單</span>
               </td>
             </tr>
@@ -134,7 +134,7 @@
               <td>{{ o.side }}</td>
               <td>{{ o.quantity }}</td>
               <td>{{ o.price }}</td>
-              <td>{{ o.status }}</td>
+              <td data-testid="status-cell">{{ o.status }}</td>
             </tr>
           </tbody>
         </table>
