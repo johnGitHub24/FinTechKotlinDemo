@@ -69,7 +69,7 @@ class StartupInfoLogger : ApplicationListener<ApplicationReadyEvent> {
         line(out, job, "Job", "http://localhost:8083")
         line(out, account, "Account", "http://localhost:8084")
         line(out, docs, "Docs", "http://127.0.0.1:5500/docs/index.html")
-        line(out, grafana, "Grafana", "http://localhost:3000  (admin/admin)")
+        line(out, grafana, "Grafana", "http://localhost:3000  (admin / 密碼見 .env GRAFANA_ADMIN_PASSWORD)")
         line(out, prometheus, "Prom", "http://localhost:9090")
         line(out, locust, "Locust", "http://localhost:8089")
         out.println("-----------------------------------------------")
@@ -78,7 +78,11 @@ class StartupInfoLogger : ApplicationListener<ApplicationReadyEvent> {
             out.println("DataGrip H2: jdbc:h2:tcp://localhost:$h2Port/mem:fintechdemo  (sa / 空白)")
             out.println("  ※ 埠被占用時 H2 TCP 會跳過；先停舊 bootRun 或改 spring.h2.tcp.port")
         }
-        out.println("login: trader1 / password")
+        out.println(
+            "login: trader1 / " +
+                env.getProperty("fintech.demo.user-password", "(見 .env DEMO_USER_PASSWORD)") +
+                "  (admin 同密碼)",
+        )
         out.println("UI:    http://localhost:5173/blueprint")
         out.println("check: .\\demo\\doctor-demo.ps1")
         out.println("fix:   .\\demo\\ensure-demo-links.ps1")

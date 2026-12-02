@@ -18,7 +18,7 @@ class AccountSyncService(
     private val accountClient: AccountClient,
     @Value("\${fintech.account.feign-sync:true}") private val feignSync: Boolean,
     @Value("\${fintech.kafka.enabled:false}") private val kafkaEnabled: Boolean,
-    @Value("\${fintech.job.token:demo-job-token}") private val internalToken: String,
+    @Value("\${fintech.job.token}") private val internalToken: String,
 ) {
 
     /**

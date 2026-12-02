@@ -13,6 +13,7 @@ import com.fintech.demo.order.infrastructure.PositionEntity
 import com.fintech.demo.order.infrastructure.PositionRepository
 import com.fintech.demo.order.infrastructure.UserEntity
 import com.fintech.demo.order.infrastructure.UserRepository
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -33,6 +34,8 @@ class DemoDataSeeder(
     private val positionRepository: PositionRepository,
     private val auditLogRepository: AuditLogRepository,
     private val passwordEncoder: PasswordEncoder,
+    /** B 級 Demo 帳密：來自 .env 的 DEMO_USER_PASSWORD（fintech.demo.user-password），程式不再寫死。 */
+    @Value("\${fintech.demo.user-password}") private val demoPassword: String,
 ) : ApplicationRunner {
 
     /**
@@ -100,7 +103,7 @@ class DemoDataSeeder(
     private fun saveUser(username: String, role: Role): UserEntity {
         val u = UserEntity()
         u.username = username
-        u.passwordHash = passwordEncoder.encode(DEMO_PASSWORD)
+        u.passwordHash = passwordEncoder.encode(demoPassword)
         u.role = role
         return userRepository.save(u)
     }
@@ -160,6 +163,5 @@ class DemoDataSeeder(
     companion object {
         const val TRADER1 = "trader1"
         const val ADMIN = "admin"
-        const val DEMO_PASSWORD = "password"
     }
 }

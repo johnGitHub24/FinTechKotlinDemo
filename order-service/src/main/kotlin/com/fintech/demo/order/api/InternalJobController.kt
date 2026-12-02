@@ -18,7 +18,7 @@ import org.springframework.web.server.ResponseStatusException
 @RequestMapping("/api/internal/jobs")
 class InternalJobController(
     private val staleOrderService: StaleOrderService,
-    @Value("\${fintech.job.token:demo-job-token}") private val jobToken: String,
+    @Value("\${fintech.job.token}") private val jobToken: String,
 ) {
 
     /**

@@ -26,6 +26,7 @@ Java 對照金樣行為：`FinTechDemo`；Kotlin／路徑 A 建置對照：`Trad
 - Demo：`.\開啟Demo.cmd`（本機）／`.\開啟K8sDemo.cmd`（kind；擇一）
 - optional-frontend：yes
 - 本機 Demo：IntelliJ／Gradle `bootRun`（**勿**對 `*Application.kt` 綠箭頭）
+- **機密＝`.env`：** 根目錄 `env.example`（進 git）＋`scripts/init-env.ps1`；`bootRun`／`demo\*.ps1`（經 `platform-env.ps1`）自動產生並載入；各服務 yml 以 `${APP_JWT_SECRET}`／`${FINTECH_JOB_TOKEN}`／`${DEMO_USER_PASSWORD}` 引用且無預設；compose 讀 `.env`、K8s 由 `start-k8s-demo.ps1` 建 Secret `fintech-secrets`；測試以根 `build.gradle` 的 `testEnv` 注入假值（EOS `security.md` §機密與 `.env` SOP）
 
 ## 本專案專屬
 

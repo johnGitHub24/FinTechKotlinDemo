@@ -17,7 +17,7 @@ class JwtTokenProviderTest {
      */
     @Test
     fun ACCOUNT_002_blankToken_isInvalid() {
-        val provider = JwtTokenProvider("fintech-demo-dev-secret-key-32bytes!!")
+        val provider = JwtTokenProvider("test-only-jwt-secret-0123456789abcdefghij")
         assertThat(provider.validateToken("")).isFalse()
         assertThat(provider.validateToken("not.a.jwt")).isFalse()
     }

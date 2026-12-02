@@ -44,6 +44,6 @@ class JwtTokenProviderTest {
     }
 
     companion object {
-        private const val SECRET = "fintech-demo-dev-secret-key-32bytes!!"
+        private const val SECRET = "test-only-jwt-secret-0123456789abcdefghij"
     }
 }

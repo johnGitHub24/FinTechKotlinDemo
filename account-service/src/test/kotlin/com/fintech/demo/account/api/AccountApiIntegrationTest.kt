@@ -85,6 +85,7 @@ class AccountApiIntegrationTest {
     }
 
     private companion object {
-        private const val SECRET = "fintech-demo-dev-secret-key-32bytes!!"
+        /** D 級測試假值：須與根 build.gradle testEnv.APP_JWT_SECRET 相同（簽出的 JWT 才會被 account-service 驗證通過）。 */
+        private const val SECRET = "test-only-jwt-secret-0123456789abcdefghij"
     }
 }

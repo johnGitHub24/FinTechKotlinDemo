@@ -13,12 +13,11 @@ import org.junit.jupiter.api.Test
 class DemoDataSeederTest {
 
     /**
-     * CASE FLOW-001：Given Seeder 常數，When 讀取，Then 種子交易者／管理員／密碼固定。
+     * CASE FLOW-001：Given Seeder 常數，When 讀取，Then 種子交易者／管理員帳號常數固定（密碼為 B 級 .env 設定，不再是程式常數）。
      */
     @Test
     fun FLOW_001_seedConstants_matchDemoContract() {
         assertThat(DemoDataSeeder.TRADER1).isEqualTo("trader1")
         assertThat(DemoDataSeeder.ADMIN).isEqualTo("admin")
-        assertThat(DemoDataSeeder.DEMO_PASSWORD).isEqualTo("password")
     }
 }

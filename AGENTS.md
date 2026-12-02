@@ -12,6 +12,7 @@
 - Pure：`.\scripts\check.ps1` → `.\gradlew.bat :order-service:bootRun`
 - Demo：`.\開啟Demo.cmd`／`.\開啟K8sDemo.cmd`
 - 行為對齊 `FinTechDemo`；建置對齊 EOS Kotlin／`TradingRDBS` 金樣習慣（Gradle bootRun、勿綠箭頭）
+- **機密＝`.env`：** `env.example`＋`scripts/init-env.ps1`；`bootRun` 自動 `initEnv`；yml／compose 無機密預設；K8s 由 `start-k8s-demo.ps1` 建 Secret `fintech-secrets`（EOS `security.md` §機密與 `.env` SOP）
 
 ## 註解
 

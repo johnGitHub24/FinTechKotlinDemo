@@ -43,7 +43,7 @@ class InternalJobApiIntegrationTest : OrderIntegrationTestBase() {
 
         mockMvc.perform(
             post("/api/internal/jobs/cancel-stale")
-                .header("X-Job-Token", "demo-job-token"),
+                .header("X-Job-Token", "test-job-token"),
         )
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.cancelled").value(Matchers.greaterThanOrEqualTo(1)))
