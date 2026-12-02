@@ -1,6 +1,6 @@
-# FinTechKotlinDemo — 專案規則（薄）
+﻿# FinTechKotlinDemo — 專案規則（薄）
 
-繼承：EngineeringOS eos-minimal @ **0.1.13**
+繼承：EngineeringOS eos-minimal @ **0.1.29**
 公版：`EngineeringOS/eos-minimal/` · `knowledge/apply-workspace.md`
 模板：`templates/kotlin/` + `templates/spring-boot/`
 權威：[FinTechKotlinDemo-SPEC.md](FinTechKotlinDemo-SPEC.md)
